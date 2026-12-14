@@ -1,11 +1,11 @@
-FROM akorn/luarocks:lua5.1-alpine AS build
+FROM akorn/luarocks:lua5.4-alpine AS build
 
 RUN apk add make gcc libc-dev git openssl-dev
 
 
 # This dependency is needed on Lua 5.1/5.2 but fails on 5.4,
 # hence install separately
-RUN luarocks install luabitop
+# RUN luarocks install luabitop
 
 # copy the local repo contents and build it
 COPY ./ /tmp/homie-p1
@@ -13,8 +13,15 @@ RUN cd /tmp/homie-p1 && luarocks make
 
 
 
-FROM akorn/lua:5.1-alpine
-RUN apk add --no-cache openssl ca-certificates socat
+FROM akorn/lua:5.4-alpine
+
+# define image metadata using OCI labels
+LABEL maintainer="Tieske (https://github.com/Tieske)"
+LABEL org.opencontainers.image.title="homie-p1"
+LABEL org.opencontainers.image.description="Homie device to read P1 smartmeter data (DSMR)"
+LABEL org.opencontainers.image.source="https://github.com/Tieske/homie-p1"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.authors="Tieske (https://github.com/Tieske)"
 
 # define env vars
 ENV P1_SOCAT_INPUT="/dev/ttyUSB0,b115200"
@@ -23,6 +30,9 @@ ENV HOMIE_DOMAIN="homie"
 ENV HOMIE_DEVICE_ID="homiep1"
 ENV HOMIE_DEVICE_NAME="P1 smartmeter reader"
 ENV HOMIE_LOG_LOGLEVEL="info"
+
+# install runtime dependencies
+RUN apk add --no-cache openssl ca-certificates socat
 
 # copy luarocks tree and data over
 COPY --from=build /usr/local/lib/lua /usr/local/lib/lua
