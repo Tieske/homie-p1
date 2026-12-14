@@ -17,7 +17,7 @@ FROM akorn/lua:5.1-alpine
 RUN apk add --no-cache openssl ca-certificates socat
 
 # define env vars
-ENV P!_SOCAT_INPUT="/dev/ttyUSB0,b115200"
+ENV P1_SOCAT_INPUT="/dev/ttyUSB0,b115200"
 ENV HOMIE_MQTT_URI="mqtt://mqtthost:1883"
 ENV HOMIE_DOMAIN="homie"
 ENV HOMIE_DEVICE_ID="homiep1"
