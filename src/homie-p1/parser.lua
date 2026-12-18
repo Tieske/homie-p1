@@ -12,7 +12,7 @@ local log = require("logging").defaultLogger()
 
 -- Parses a string with numeric value and optional unit separated by '*'
 -- @param str the string to parse
--- @return value (number), unit (string), not that unit can be nil if
+-- @return value (number), unit (string), note that unit can be nil if
 -- it wasn't in the input
 local function parse_number_unit(str)
   local value, _, unit = stringx.partition(str, "*")
