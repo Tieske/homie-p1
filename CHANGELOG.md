@@ -18,11 +18,6 @@
 - test the newly created rock:<br/>
   `luarocks install homie-p1`
 
-### Version X.Y.Z, unreleased
-
-- a fix
-- a change
-
-### Version 0.1.0, released 01-Jan-2022
+### Version 0.1.0, released 19-Dec-2026
 
 - initial release

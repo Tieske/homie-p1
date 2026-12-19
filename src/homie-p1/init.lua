@@ -13,7 +13,7 @@
 -- The module returns a single function that takes an options table. When called
 -- it will construct a Homie device and add it to the Copas scheduler (without
 -- running the scheduler).
--- @copyright Copyright (c) 2022-2023 Thijs Schreijer
+-- @copyright Copyright (c) 2022-2026 Thijs Schreijer
 -- @author Thijs Schreijer
 -- @license MIT, see `LICENSE`.
 -- @usage
