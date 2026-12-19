@@ -8,8 +8,8 @@ export HOMIE_DEVICE_NAME="P1-smartmeter reader (DSMR)"
 export HOMIE_LOG_LOGLEVEL="debug"
 
 
-podman build --no-cache --progress plain --tag tieske/homiep1:dev .
-# podman image push tieske/homiep1:dev
+podman build --no-cache --progress plain --tag docker.io/tieske/homiep1:dev .
+# podman image push docker.io/tieske/homiep1:dev
 
 # podman run -it --rm --privileged \
 #     --device=/dev/ttyUSB0 \
