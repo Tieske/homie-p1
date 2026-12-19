@@ -61,19 +61,42 @@ local function parse_octet_string(self, data, elements)
 end
 
 
+-- Converts a proleptic-Gregorian UTC date into the number of days since the
+-- Unix epoch (Howard Hinnant's days_from_civil algorithm). Pure arithmetic,
+-- so unlike os.time()/mktime() it never depends on the process's own
+-- timezone.
+-- @param y year, m month (1-12), d day of month
+-- @return number of days since 1970-01-01
+local function days_from_civil(y, m, d)
+  if m <= 2 then y = y - 1 end
+  local era = math.floor((y >= 0 and y or y - 399) / 400)
+  local yoe = y - era * 400                                                   -- [0, 399]
+  local doy = math.floor((153 * (m + (m > 2 and -3 or 9)) + 2) / 5) + d - 1    -- [0, 365]
+  local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy    -- [0, 146096]
+  return era * 146097 + doe - 719468
+end
+
+
 -- Parses a timestamp string into a UTC based epoch timestamp.
+-- DSMR timestamps are Dutch local time, flagged S (summer time, CEST,
+-- UTC+2) or W (winter time, CET, UTC+1). That fixed offset is resolved
+-- here directly, in pure arithmetic, instead of via os.time()'s `isdst`:
+-- that depends on the *process's own* timezone matching Europe/Amsterdam,
+-- and fails outright on systems with no DST to resolve against at all
+-- (e.g. UTC, used by CI runners and most containers).
 -- @param str the timestamp value to parse
 -- @return number, timestamp in seconds since epoch
-local function parse_timestamp(str) -- TODO: check time conversions to UTC
-  return os.time({
-    year = tonumber(str:sub(1,2)) + 2000,
-    month = tonumber(str:sub(3,4)),
-    day = tonumber(str:sub(5,6)),
-    hour = tonumber(str:sub(7,8)),
-    min = tonumber(str:sub(9,10)),
-    sec = tonumber(str:sub(11,12)),
-    isdst = (str:sub(13,13) == "S")
-  })
+local function parse_timestamp(str)
+  local utc_offset_hours = str:sub(13, 13) == "S" and 2 or 1
+  return days_from_civil(
+      tonumber(str:sub(1,2)) + 2000,
+      tonumber(str:sub(3,4)),
+      tonumber(str:sub(5,6))
+    ) * 86400
+    + tonumber(str:sub(7,8)) * 3600
+    + tonumber(str:sub(9,10)) * 60
+    + tonumber(str:sub(11,12))
+    - utc_offset_hours * 3600
 end
 
 
