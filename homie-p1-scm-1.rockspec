@@ -24,8 +24,8 @@ description = {
 }
 
 dependencies = {
-  "lua >= 5.1, < 5.5",
-  "homie",
+  "lua >= 5.2, < 5.5",
+  "homie5",
   "penlight ~> 1",
   "lualogging >= 1.6.0, < 2",
   "copas-async ~> 2",
@@ -36,6 +36,7 @@ build = {
 
   modules = {
     ["homie-p1.copas"] = "src/homie-p1/copas.lua",
+    ["homie-p1.homie5"] = "src/homie-p1/homie5.lua",
     ["homie-p1.init"] = "src/homie-p1/init.lua",
     ["homie-p1.log"] = "src/homie-p1/log.lua",
     ["homie-p1.parser"] = "src/homie-p1/parser.lua",
