@@ -28,7 +28,7 @@ dependencies = {
   "homie",
   "penlight ~> 1",
   "lualogging >= 1.6.0, < 2",
-  "copas-async ~> 1",
+  "copas-async ~> 2",
 }
 
 build = {
