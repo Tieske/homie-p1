@@ -45,6 +45,10 @@ jobs:
           make dev
           luarocks install luacov-coveralls
 
+      - name: dependencies (Lua 5.1 bit library)
+        if: matrix.luaVersion == '5.1'
+        run: luarocks install luabitop
+
       - name: test
         run: |
           make testinst BUSTED='--coverage --Xoutput "--color"'
