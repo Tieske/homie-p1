@@ -16,6 +16,15 @@ local function kw_to_w(v) return v * 1000 end       -- raw kW -> homie-sensor-po
 local function m3_to_l(v) return v * 1000 end        -- raw m3 -> homie-sensor-volume's L
 
 
+-- `parser.lua`'s meter type ("electricity"/"gas", also used as `M.fields`'s
+-- own `meter_type`) -> this module's child device id. Kept distinct from the
+-- parser's own vocabulary so the device id can be renamed independently.
+local child_ids = {
+  electricity = "electricity-meter",
+  gas = "gas-meter",
+}
+
+
 --- Field-mapping table, one entry per DSMR field mapped onto a Homie 5 node.
 -- Mirrors `parser.lua`'s own `metrics`-table style. Node-id is 1:1 with
 -- `field`. `convert` is applied to the parsed value before it is written to
@@ -117,12 +126,12 @@ function M.new(opts)
   opts.homie = "5.0"
   opts.nodes = opts.nodes or {} -- root device is bridge-only, no properties of its own
   opts.children = {
-    electricity = {
-      name = "Electricity", homie = "5.0", profile = { "homie-sensor/1/0" },
+    [child_ids.electricity] = {
+      name = "Electricity Meter", homie = "5.0", profile = { "homie-sensor/1/0" },
       nodes = build_nodes("electricity"),
     },
-    gas = {
-      name = "Gas", homie = "5.0", profile = { "homie-sensor/1/0" },
+    [child_ids.gas] = {
+      name = "Gas Meter", homie = "5.0", profile = { "homie-sensor/1/0" },
       nodes = build_nodes("gas"),
     },
   }
@@ -135,7 +144,7 @@ function M.new(opts)
   -- @tparam table datagram as returned by `homie-p1.parser`'s `push_line`
   function self:update(datagram)
     for _, meter_data in pairs(datagram) do
-      local child = self.device.children[meter_data.type]
+      local child = self.device.children[child_ids[meter_data.type]]
       if child then
         for _, entry in ipairs(M.fields) do
           if entry.meter_type == meter_data.type then
