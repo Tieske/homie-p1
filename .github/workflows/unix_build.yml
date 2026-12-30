@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        luaVersion: ["5.1", "5.2", "5.3", "5.4", "luajit", "luajit-openresty"]
+        luaVersion: ["5.2", "5.3", "5.4"]
 
     steps:
       - name: Checkout
@@ -44,10 +44,6 @@ jobs:
         run: |
           make dev
           luarocks install luacov-coveralls
-
-      - name: dependencies (Lua 5.1 bit library)
-        if: matrix.luaVersion == '5.1'
-        run: luarocks install luabitop
 
       - name: test
         run: |

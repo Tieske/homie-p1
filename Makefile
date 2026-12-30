@@ -9,7 +9,7 @@ ROCKSPEC:=${ROCK_NAME}-${SCM_LABEL}-${ROCK_REV}.rockspec
 TAB=$(shell printf "\t")
 
 # dev/test dependencies; versions can be pinned. Example: "ldoc 1.4.6"
-DEV_ROCKS = "busted" "luacheck" "ldoc" "luacov"
+DEV_ROCKS = "busted" "luacheck" "ldoc" "luacov" "busted-copas" "busted-luamqttt"
 
 
 help:
