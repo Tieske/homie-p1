@@ -121,17 +121,32 @@ end
 -- @tparam table opts passed through to `Device.new` for the root device
 -- (`uri`, `domain`, `id`, `name`, ...); mutated in place to add `homie` and
 -- `children`.
+-- @tparam[opt=3] number opts.broker_state seconds to wait for the broker's
+-- retained `$target` on start, so the homie-log/1/0 `level` property (the
+-- only settable/retained property any of these devices has) can actually be
+-- recovered across restarts -- `broker_state` is per-device, not inherited
+-- by children (see `Device:add_child`), so the same value is applied to the
+-- root and both children below. Override (eg. to a small number) only to
+-- speed up tests that exercise `start()`; production code should leave this
+-- at its default.
 -- @treturn table wrapper with fields `device` and method `update`
 function M.new(opts)
   opts.homie = "5.0"
   opts.nodes = opts.nodes or {} -- root device is bridge-only, no properties of its own
+  local broker_state = opts.broker_state
+  if broker_state == nil then
+    broker_state = 3
+  end
+  opts.broker_state = broker_state
   opts.children = {
     [child_ids.electricity] = {
       name = "Electricity Meter", homie = "5.0", profile = { "homie-sensor/1/0" },
+      broker_state = broker_state,
       nodes = build_nodes("electricity"),
     },
     [child_ids.gas] = {
       name = "Gas Meter", homie = "5.0", profile = { "homie-sensor/1/0" },
+      broker_state = broker_state,
       nodes = build_nodes("gas"),
     },
   }
