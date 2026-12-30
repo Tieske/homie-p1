@@ -26,20 +26,13 @@ local Parser = require("homie-p1.parser")
 local Queue = require("copas.queue")
 
 
---- Logger is set on the module table, to be able to override it.
--- Default is the LuaLogging default logger (if loaded), or a no-op function.
--- Per client overrides can be given in `P1.new`.
--- @field P1.log
-M.log = require "homie-p1.log"
-
-
 --- Constructs and returns a new reader instance.
 -- Upon constructing the reader, it will immediately open the stream and start parsing
 -- in background task.
 -- @tparam table opts A table with configuration options.
--- @tparam[opt] logger opts.log A LuaLogging compatible logger object to use for
--- logging in this instance. If omitted, the logger configured on the module table
--- (field `log`) will be used.
+-- @tparam logger opts.log A LuaLogging compatible logger object to use for logging in
+-- this instance -- typically a Homie device's own `.logger` (see `homie5.device`), so
+-- these messages reach that device's `$log` topics too.
 -- @tparam string opts.stream_open_command The command to use with `io.popen` to open
 -- the stream to read P1 data from. Typically this is a `socat` type command.
 -- @tparam function opts.handler A datagram handler function. The function will get
@@ -50,7 +43,7 @@ function M.new(opts)
   local self = {
     exiting = false,
     queue = Queue.new({ name = "P1 datagram queue"}),
-    log = opts.log or M.log,
+    log = assert(opts.log, "expected opts.log to be a logger object"),
     stream_open_command = assert(opts.stream_open_command, "expected opts.stream_open_command to be a string")
   }
   self.queue:add_worker(assert(opts.handler, "expected opts.handler to be a function"))

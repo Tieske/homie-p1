@@ -52,6 +52,7 @@ return function(opts)
   homie5.device:start()
 
   require("homie-p1.copas").new {
+    log = homie5.device.logger,
     stream_open_command = stream_open_command:format(opts.socat_input_stream),
     handler = function(datagram)
       -- handle in a new thread, so any failures will be logged, but won't
