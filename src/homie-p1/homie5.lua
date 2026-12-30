@@ -138,6 +138,7 @@ function M.new(opts)
 
   local self = {
     device = Device.new(opts),
+    _warned_meter_types = {}, -- meter_data.type -> true, once logged, never again
   }
 
   --- Pushes one parsed datagram's values into the device tree.
@@ -158,6 +159,16 @@ function M.new(opts)
             end
           end
         end
+
+      elseif not self._warned_meter_types[meter_data.type] then
+        -- unsupported meter type (eg. water/thermal): no child device was
+        -- built for it, so there's nowhere to write its values. Warn once
+        -- per type, not every datagram, since a real telegram repeats this
+        -- every few seconds.
+        self._warned_meter_types[meter_data.type] = true
+        self.device.logger:warn(
+          "[homie-p1] datagram has a '%s' meter, but no matching child device was built -- ignoring it",
+          meter_data.type)
       end
     end
   end
